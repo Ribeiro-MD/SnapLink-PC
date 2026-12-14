@@ -1,29 +1,31 @@
 # SnapLink (PC)
 
-Usa o telemóvel Android como webcam do PC, por cabo USB, Wi-Fi ou Tailscale.
-Este repositório tem só a parte do PC; a app do telemóvel é o APK.
+Use your Android phone as a webcam for your PC, over USB, Wi-Fi or Tailscale.
+This repository holds only the PC side; the phone app is the APK.
 
-## Instalar
+The app and its messages are in Portuguese.
 
-1. **No telemóvel (Android 7+):** instala o [SnapLink.apk](https://www.mediafire.com/file/aw7z1gvvzk76uyc/SnapLink.apk/file).
-2. **No PC (Linux):** descarrega este repositório (botão **Code → Download ZIP**, ou `git clone`),
-   guarda a pasta num sítio fixo (a app corre a partir dela) e, dentro da pasta, corre:
+## Install
+
+1. **On the phone (Android 7+):** install [SnapLink.apk](https://www.mediafire.com/file/aw7z1gvvzk76uyc/SnapLink.apk/file).
+2. **On the PC (Linux):** download this repository (**Code > Download ZIP**, or `git clone`),
+   keep the folder somewhere permanent (the app runs from it) and, inside the folder, run:
 
    ```bash
-   ./pc/instalar.sh       # webcam virtual, adb, ffmpeg e PySide6 (pede a palavra-passe)
-   ./pc/instalar-app.sh   # põe o SnapLink no menu de aplicações
+   ./pc/instalar.sh       # virtual webcam, adb, ffmpeg and PySide6 (asks for your password)
+   ./pc/instalar-app.sh   # adds SnapLink to the applications menu
    ```
 
-   Serve Arch, Manjaro, Debian, Ubuntu, Mint, Pop!_OS, Fedora e openSUSE.
-   Se o kernel tiver sido atualizado, reinicia antes. Com o Secure Boot ligado, aceita o ecrã "Enroll MOK" ao reiniciar.
+   Works on Arch, Manjaro, Debian, Ubuntu, Mint, Pop!_OS, Fedora and openSUSE.
+   If the kernel was just updated, reboot first. With Secure Boot on, accept the "Enroll MOK" screen when rebooting.
 
-3. **Por cabo:** liga a depuração USB no telemóvel. **Sem cabo:** no telemóvel escolhe *Wireless* e escreve no PC o código que aparece.
+3. **By cable:** turn on USB debugging on the phone. **Without a cable:** pick *Wireless* on the phone and type the code it shows into the PC app.
 
-Nos outros programas (Discord, OBS, browser), a câmara chama-se **SnapLink**.
+In other programs (Discord, OBS, the browser), the camera is called **SnapLink**.
 
-## Windows (ainda não aperfeiçoado)
+## Windows (not polished yet)
 
-Precisa do OBS Studio instalado (a câmara chama-se *OBS Virtual Camera*). No PowerShell, dentro da pasta:
+Needs OBS Studio installed (the camera shows up as *OBS Virtual Camera*). In PowerShell, inside the folder:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File pc\instalar-windows.ps1
@@ -32,7 +34,7 @@ powershell -ExecutionPolicy Bypass -File pc\instalar-windows.ps1
 ## Terminal
 
 ```bash
-snaplink              # liga ao telemóvel e envia para a webcam virtual
-snaplink --preview    # só mostra a imagem numa janela
-snaplink --find       # procura telemóveis em modo Wireless
+snaplink              # connects to the phone and sends the video to the virtual webcam
+snaplink --preview    # only shows the picture in a window
+snaplink --find       # looks for phones in Wireless mode
 ```
