@@ -1,5 +1,5 @@
-﻿# Instala o SnapLink no Windows 10/11: Python, ffmpeg, adb, OBS Studio (dá a câmara virtual)
-# e as bibliotecas Python. No fim cria um atalho "SnapLink" no menu Iniciar.
+﻿# Instala o CamWire no Windows 10/11: Python, ffmpeg, adb, OBS Studio (dá a câmara virtual)
+# e as bibliotecas Python. No fim cria um atalho "CamWire" no menu Iniciar.
 # Correr numa consola PowerShell normal (não precisa de administrador; o winget pede o que precisar):
 #   powershell -ExecutionPolicy Bypass -File pc\instalar-windows.ps1
 $ErrorActionPreference = "Stop"
@@ -30,7 +30,7 @@ if (-not $py) { Write-Error "Não encontrei o Python. Fecha esta consola, abre o
 if ($LASTEXITCODE -ne 0) { Write-Error "O pip falhou." }
 
 $pyw = Join-Path (Split-Path $py) "pythonw.exe"
-$link = Join-Path ([Environment]::GetFolderPath("Programs")) "SnapLink.lnk"
+$link = Join-Path ([Environment]::GetFolderPath("Programs")) "CamWire.lnk"
 $shell = New-Object -ComObject WScript.Shell
 $shortcut = $shell.CreateShortcut($link)
 $shortcut.TargetPath = $pyw
@@ -40,5 +40,5 @@ $shortcut.Description = "Usa o telemóvel Android como webcam do PC"
 $shortcut.Save()
 
 Write-Host ""
-Write-Host "Pronto: procura 'SnapLink' no menu Iniciar."
+Write-Host "Pronto: procura 'CamWire' no menu Iniciar."
 Write-Host "A webcam chama-se 'OBS Virtual Camera' nos outros programas (o OBS não precisa de estar aberto)."

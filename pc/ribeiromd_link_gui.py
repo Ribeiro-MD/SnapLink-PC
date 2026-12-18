@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SnapLink para o ambiente de trabalho: janela pequena + ícone na bandeja.
+"""CamWire para o ambiente de trabalho: janela pequena + ícone na bandeja.
 Liga-se sozinho quando o telemóvel aparece no adb ou na rede (modo Wireless); fechar a janela não desliga a webcam."""
 import os
 import socket
@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QHBoxLayout, 
 
 import ribeiromd_link as link
 
-AUTOSTART = Path.home() / ".config/autostart/snaplink.desktop"
+AUTOSTART = Path.home() / ".config/autostart/camwire.desktop"
 RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"  # arranque com a sessão no Windows
 COLORS = {"off": "#888888", "waiting": "#e0a000", "live": "#2eaa4f"}
 
@@ -164,7 +164,7 @@ def autostart_on():
     import winreg
     try:
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY) as key:
-            winreg.QueryValueEx(key, "SnapLink")
+            winreg.QueryValueEx(key, "CamWire")
         return True
     except OSError:
         return False
@@ -178,17 +178,17 @@ def set_autostart(on):
         command = f'"{exe if exe.exists() else sys.executable}" "{Path(__file__).resolve()}" --hidden'
         with winreg.CreateKey(winreg.HKEY_CURRENT_USER, RUN_KEY) as key:
             if on:
-                winreg.SetValueEx(key, "SnapLink", 0, winreg.REG_SZ, command)
+                winreg.SetValueEx(key, "CamWire", 0, winreg.REG_SZ, command)
             else:
                 try:
-                    winreg.DeleteValue(key, "SnapLink")
+                    winreg.DeleteValue(key, "CamWire")
                 except FileNotFoundError:
                     pass
         return
     if on:
         AUTOSTART.parent.mkdir(parents=True, exist_ok=True)
         AUTOSTART.write_text(
-            "[Desktop Entry]\nType=Application\nName=SnapLink\n"
+            "[Desktop Entry]\nType=Application\nName=CamWire\n"
             f"Exec={sys.executable} {Path(__file__).resolve()} --hidden\n"
             "Icon=camera-web\nX-GNOME-Autostart-enabled=true\n")
     else:
@@ -200,7 +200,7 @@ class Window(QWidget):
         super().__init__()
         self.engine = engine
         self.settings = settings
-        self.base_icon = QIcon.fromTheme("snaplink", QIcon(str(Path(__file__).resolve().parent / "assets" / "snaplink.svg")))
+        self.base_icon = QIcon.fromTheme("camwire", QIcon(str(Path(__file__).resolve().parent / "assets" / "camwire.svg")))
         self.setWindowTitle(link.CARD_LABEL)
         self.setWindowIcon(self.base_icon)
 
@@ -324,7 +324,7 @@ class Window(QWidget):
         self.asking = True
         self.show_window()
         code, ok = QInputDialog.getText(self, link.CARD_LABEL,
-                                        f"Código que aparece na app SnapLink do {name}:",
+                                        f"Código que aparece na app CamWire do {name}:",
                                         QLineEdit.EchoMode.Normal, "")
         self.asking = False
         code = code.strip()
@@ -383,8 +383,8 @@ class Window(QWidget):
 
 def main():
     app = QApplication(sys.argv)
-    app.setApplicationName("SnapLink")
-    app.setDesktopFileName("snaplink")
+    app.setApplicationName("CamWire")
+    app.setDesktopFileName("camwire")
     app.setQuitOnLastWindowClosed(False)
     engine = Engine()
     window = Window(engine, QSettings("RibeiroMD", "Link"))

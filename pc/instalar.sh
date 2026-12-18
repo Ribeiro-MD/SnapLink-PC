@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
-# Instala o que o SnapLink precisa (webcam virtual, adb, ffmpeg, PySide6) e deixa a webcam sempre carregada.
-# Funciona em Arch, Debian/Ubuntu, Fedora e openSUSE (e derivadas). Com SNAPLINK_DRY=1 só mostra os comandos.
+# Instala o que o CamWire precisa (webcam virtual, adb, ffmpeg, PySide6) e deixa a webcam sempre carregada.
+# Funciona em Arch, Debian/Ubuntu, Fedora e openSUSE (e derivadas). Com CAMWIRE_DRY=1 só mostra os comandos.
 set -euo pipefail
 
-OPCOES='devices=1 video_nr=10 card_label="SnapLink" exclusive_caps=1'
+OPCOES='devices=1 video_nr=10 card_label="CamWire" exclusive_caps=1'
 
 run() {
-    if [ "${SNAPLINK_DRY:-}" = 1 ]; then echo "+ $*"; else "$@"; fi
+    if [ "${CAMWIRE_DRY:-}" = 1 ]; then echo "+ $*"; else "$@"; fi
 }
 
 # Lê o ID e o ID_LIKE (ex.: "linuxmint ubuntu debian") para saber a família.
-# SNAPLINK_OS_RELEASE serve para testar outra distro.
-. "${SNAPLINK_OS_RELEASE:-/etc/os-release}"
+# CAMWIRE_OS_RELEASE serve para testar outra distro.
+. "${CAMWIRE_OS_RELEASE:-/etc/os-release}"
 familia=""
 for id in ${ID:-} ${ID_LIKE:-}; do
     case "$id" in
@@ -35,7 +35,7 @@ debian)
     run sudo apt-get install -y "linux-headers-$(uname -r)" v4l2loopback-dkms adb ffmpeg
     # O PySide6 só existe no Debian 13 / Ubuntu 24.10 ou mais recentes; sem ele só falta a janela.
     run sudo apt-get install -y python3-pyside6.qtwidgets python3-pyside6.qtgui python3-pyside6.qtcore \
-        || echo "Aviso: não há PySide6 nesta versão: o comando snaplink funciona, a janela não."
+        || echo "Aviso: não há PySide6 nesta versão: o comando camwire funciona, a janela não."
     ;;
 fedora)
     # O v4l2loopback e o ffmpeg com H.264 estão no RPM Fusion (free), não no Fedora.
@@ -74,11 +74,12 @@ if ! run sudo modprobe v4l2loopback; then
 fi
 
 run mkdir -p ~/.local/bin
-run ln -sf "$(cd "$(dirname "$0")" && pwd)/ribeiromd_link.py" ~/.local/bin/snaplink
+run rm -f ~/.local/bin/snaplink  # nome antigo
+run ln -sf "$(cd "$(dirname "$0")" && pwd)/ribeiromd_link.py" ~/.local/bin/camwire
 
 echo
 for n in /sys/class/video4linux/video*/name; do
-    [ -e "$n" ] && [ "$(cat "$n")" = "SnapLink" ] && echo "Webcam virtual pronta: /dev/$(basename "$(dirname "$n")")"
+    [ -e "$n" ] && [ "$(cat "$n")" = "CamWire" ] && echo "Webcam virtual pronta: /dev/$(basename "$(dirname "$n")")"
 done
-echo "Comando disponível: snaplink (se não for encontrado, junta ~/.local/bin ao PATH)"
+echo "Comando disponível: camwire (se não for encontrado, junta ~/.local/bin ao PATH)"
 echo "Para a janela no menu de aplicações: ./pc/instalar-app.sh"

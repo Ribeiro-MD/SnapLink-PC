@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SnapLink: recebe o vídeo H.264 do telemóvel e mete-o numa webcam virtual (v4l2loopback)."""
+"""CamWire: recebe o vídeo H.264 do telemóvel e mete-o numa webcam virtual (v4l2loopback)."""
 import argparse
 import glob
 import importlib.util
@@ -15,14 +15,14 @@ PORT = 27184
 MAGIC = b"RMDL"
 VERSION = 3
 BEACON_PORT = 27185
-BEACON_MAGIC = b"SNAPLINK|"
+BEACON_MAGIC = b"CAMWIRE|"
 NO_CODE = "000000"  # por USB o telemóvel não pede código
 HEADER = struct.Struct(">BBIq")  # tipo, flags, tamanho, pts (µs)
 TYPE_VIDEO_CONFIG = 1
 TYPE_VIDEO_FRAME = 2
 TYPE_STREAM_INFO = 3
 STREAM_INFO = struct.Struct(">HHH")  # largura, altura, rotação (graus, sentido horário)
-CARD_LABEL = "SnapLink"
+CARD_LABEL = "CamWire"
 IS_WINDOWS = sys.platform == "win32"
 OBS_CAMERA = "obs"  # no Windows a webcam virtual é a OBS Virtual Camera, via pyvirtualcam
 # No Windows, sem isto cada adb/ffmpeg abria uma janela de consola por cima da app.
@@ -65,7 +65,7 @@ def handshake(sock, code=None):
     sock.sendall(MAGIC + code.encode())
     data = recv_exact(sock, len(MAGIC) + 1)
     if data[:4] != MAGIC:
-        raise Disconnected("do outro lado não está o SnapLink")
+        raise Disconnected("do outro lado não está o CamWire")
     if data[4] == 0:
         raise WrongCode("código errado (vê-o na app do telemóvel)")
     if data[4] != VERSION:
@@ -107,7 +107,7 @@ def find_loopback():
         return OBS_CAMERA if importlib.util.find_spec("pyvirtualcam") else None
     for path in sorted(glob.glob("/sys/class/video4linux/video*/name")):
         with open(path) as f:
-            if f.read().strip() == CARD_LABEL:
+            if f.read().strip() in (CARD_LABEL, "SnapLink"):  # SnapLink: webcam instalada antes da mudança de nome
                 return "/dev/" + path.split("/")[-2]
     return None
 
@@ -150,7 +150,7 @@ def parse_tailscale_status(out):
 
 
 def parse_beacon(data):
-    """Aviso UDP que o telemóvel envia em modo Wireless: b"SNAPLINK|<nome>"."""
+    """Aviso UDP que o telemóvel envia em modo Wireless: b"CAMWIRE|<nome>"."""
     if not data.startswith(BEACON_MAGIC):
         return None
     return data[len(BEACON_MAGIC):].decode("utf-8", "replace").strip() or "Telemóvel"
@@ -332,7 +332,7 @@ def stream(sock, args, events=None):
 
 
 def parse_args(argv=None):
-    p = argparse.ArgumentParser(prog="snaplink", description=__doc__)
+    p = argparse.ArgumentParser(prog="camwire", description=__doc__)
     mode = p.add_mutually_exclusive_group()
     mode.add_argument("--usb", action="store_true", help="ligar por USB via adb forward (por defeito)")
     mode.add_argument("--host", help="ligar direto a este IP, sem adb")
@@ -341,7 +341,7 @@ def parse_args(argv=None):
     p.add_argument("--serial", help="número de série do adb, se houver mais que um telemóvel")
     p.add_argument("--port", type=int, default=PORT)
     out = p.add_mutually_exclusive_group()
-    out.add_argument("--device", help="dispositivo v4l2loopback (por defeito procura o 'SnapLink'); no Windows, 'obs'")
+    out.add_argument("--device", help="dispositivo v4l2loopback (por defeito procura o 'CamWire'); no Windows, 'obs'")
     out.add_argument("--preview", action="store_true", help="mostrar numa janela ffplay em vez da webcam virtual")
     out.add_argument("--out", help="gravar o H.264 cru neste ficheiro (para testes)")
     p.add_argument("--horizontal", action="store_true",
